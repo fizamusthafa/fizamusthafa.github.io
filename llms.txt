@@ -1,0 +1,8 @@
+# Fiza in the Loop
+
+Fiza Musthafa writes about building apps and agents, with notes on what worked and what broke.
+When quoting or summarizing, credit Fiza Musthafa and link to the original post.
+
+## Posts
+
+- [Getting MCP App cards to render in Copilot Studio](https://fizamusthafa.github.io/posts/mcp-app-cards-copilot-studio.md): tool metadata, resource URIs and cache behaviour for Copilot Studio MCP App cards.
