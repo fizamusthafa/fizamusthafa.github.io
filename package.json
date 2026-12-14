@@ -1,0 +1,13 @@
+{
+  "name": "fiza-in-the-loop",
+  "private": true,
+  "scripts": {
+    "build": "esbuild blob/viewer.js --bundle --format=iife --target=es2020 --minify --loader:.glb=binary --outfile=blob/viewer.bundle.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7"
+  }
+}
