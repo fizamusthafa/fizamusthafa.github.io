@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copilotforce: How I connected Salesforce to Microsoft 365 Copilot | Fiza in the Loop</title>
+  <meta name="description" content="Turn open Salesforce deals, Outlook emails and Teams chats into a one-page call brief. Then log a follow-up task in Salesforce without leaving Copilot.">
+  <meta name="author" content="Fiza Musthafa">
+  <link rel="canonical" href="https://fizamusthafa.github.io/posts/setup-salesforce-in-copilot/">
+  <link rel="alternate" type="text/markdown" href="../setup-salesforce-in-copilot.md" title="Markdown version">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Copilotforce: How I connected Salesforce to Microsoft 365 Copilot",
+    "datePublished": "2026-12-14",
+    "url": "https://fizamusthafa.github.io/posts/setup-salesforce-in-copilot/",
+    "author": { "@type": "Person", "name": "Fiza Musthafa", "url": "https://fizamusthafa.github.io/", "sameAs": ["https://www.linkedin.com/in/fiza-musthafa-3a5a15236/", "https://github.com/fizamusthafa"] },
+    "isPartOf": { "@type": "Blog", "name": "Fiza in the Loop", "url": "https://fizamusthafa.github.io/" },
+    "encoding": { "@type": "MediaObject", "encodingFormat": "text/markdown", "contentUrl": "https://fizamusthafa.github.io/posts/setup-salesforce-in-copilot.md" }
+  }
+  </script>
+  <script>
+    document.documentElement.dataset.theme =
+      localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../article.css">
+  <script defer src="../../prompts.js"></script>
+  <script defer src="../article.js"></script>
+  <style>
+    @media (min-width: 1041px) {
+      .post-head { padding-right: min(30%, 360px); }
+      .product-pair { position: absolute; right: 1%; top: 30%; gap: 20px; }
+      .product-pair img { height: clamp(75px, 7.2vw, 94px); }
+      .product-pair svg { width: 30px; }
+    }
+    @media (max-width: 1040px) {
+      .post-head .eyebrow { display: none; }
+      .post-head { padding-top: 22px; }
+    }
+    .subtitle { margin: 16px 0 0; color: var(--text-2); font-size: 21px; }
+    .content { min-width: 0; }
+    .content > p:first-child { font-size: 19px; }
+    blockquote { margin: 0 0 24px; padding: 16px 22px; border-left: 4px solid var(--peach); border-radius: 0 16px 16px 0; background: var(--surface); }
+    blockquote p { margin: 0; font-size: 18px; }
+    .table-wrap { margin-bottom: 24px; overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; text-align: left; background: var(--raised); }
+    th, td { padding: 12px 14px; vertical-align: top; }
+    th { background: var(--primary-soft); }
+    td { border-top: 1px solid var(--border); }
+    .compare { padding: 18px; background: var(--surface); border-radius: 16px; font-size: 16px; }
+    .states { display: flex; gap: 8px; flex-wrap: wrap; }
+    .states button {
+      padding: 10px 16px; border: 1px solid var(--border); border-radius: 24px; cursor: pointer;
+      font: 600 15px var(--font-head); background: var(--raised); color: var(--text);
+    }
+    .states [aria-pressed="true"] { color: var(--bg); background: var(--text); }
+    .compare p { margin: 14px 0 0; }
+    .compare p:not([hidden]) { display: flex; align-items: center; gap: 14px; }
+    .compare img { flex: none; }
+    figure { margin: 20px 0 32px; }
+    figure video { display: block; max-width: 100%; height: auto; margin: auto; border-radius: 12px; border: 1px solid var(--border); }
+    figure.nav-clip video { width: min(100%, 280px); }
+    figcaption a { white-space: nowrap; margin-left: 6px; }
+    figcaption { margin-top: 8px; color: var(--text-2); text-align: center; font-size: 15px; }
+    details { border-bottom: 1px solid var(--border); }
+    summary { padding: 16px 0; cursor: pointer; font: 650 18px/1.45 var(--font-head); }
+    summary:hover, details[open] summary { color: var(--primary); }
+    details p { margin: 0 0 18px; }
+    .skills { margin: 24px 0; padding: 0 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); font-size: 17px; }
+    .skills h3 { margin: 24px 0 10px; font: 700 21px var(--serif); }
+    .skills ul { padding: 0; list-style: none; }
+    .skills li { margin: 12px 0; }
+    .skills code { color: var(--primary); background: var(--raised); font-weight: 600; }
+    @media (max-width: 720px) {
+      .subtitle { font-size: 18px; }
+      .layout { padding-top: 26px; }
+      th, td { padding: 9px; }
+      .compare { padding: 14px; }
+      .states button { padding: 10px 12px; }
+      .compare img { width: 46px; height: 46px; }
+      .deal table, .deal tbody, .deal tr { display: block; }
+      .deal thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+      .deal td { display: grid; grid-template-columns: 38% 1fr; gap: 8px; text-align: left; }
+      .deal td:first-child { border: 0; }
+      .deal td::before { content: attr(data-label); color: var(--primary); font-weight: 600; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap site-head">
+    <a class="logo" href="../../index.html" aria-label="Fiza in the Loop, home">
+      <svg class="logo-mark" width="76" height="38" viewBox="-6 -1 76 38" aria-hidden="true">
+        <path class="track" d="M32 18c-7-10-26-12-26 0s19 10 26 0 26-12 26 0-19 10-26 0"/>
+        <g class="runner"><circle r="6"/></g>
+      </svg>
+      Fiza in the Loop
+    </a>
+    <div class="head-right">
+      <nav class="nav" aria-label="Main">
+        <a href="../../index.html#recent">Writing</a>
+        <a class="social" href="https://www.linkedin.com/in/fiza-musthafa-3a5a15236/">LinkedIn &#8599;</a>
+      </nav>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme">
+        <svg class="sun" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></svg>
+        <svg class="moon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="band">
+    <header class="wrap post-head">
+      <div class="product-pair">
+        <img src="../../img/salesforce.png" width="330" height="231" alt="Salesforce">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+          <path d="M4 17Q14 15 28 15M16 4Q15 18 17 28"/>
+        </svg>
+        <img src="../../img/copilot.png" width="330" height="310" alt="Microsoft 365 Copilot">
+      </div>
+      <span class="eyebrow">Salesforce · Microsoft 365 Copilot</span>
+      <h1>Copilotforce: How I connected Salesforce to Microsoft 365 Copilot</h1>
+      <span class="peek" aria-hidden="true"><img src="../../img/blob-peek.webp" alt=""></span>
+      <p class="subtitle">Turn open Salesforce deals, Outlook emails and Teams chats into a one-page call brief. Then log a follow-up task in Salesforce without leaving Copilot.</p>
+      <div class="post-meta">
+        <span>By <a href="https://www.linkedin.com/in/fiza-musthafa-3a5a15236/">Fiza Musthafa</a></span>
+        <time datetime="2026-12-14">14 December 2026</time>
+        <span class="tested warn">Tested 13 Dec 2026, works with caveats</span>
+      </div>
+    </header>
+  </div>
+
+  <div class="wrap layout">
+    <article class="content">
+      <p><strong>TL;DR:</strong> I turned on <strong>Salesforce in Microsoft Copilot (Beta)</strong> in <a href="#salesforce">Salesforce Go</a>. Salesforce hosts the MCP server, so I didn’t need to build one. I used the server URL and OAuth details from the same org in Microsoft 365. <strong>Ready</strong> meant the admin setup was done. I still had to <a href="#user">connect my own account</a> in Copilot.</p>
+      <p>Here’s what I asked in a new Copilot Chat:</p>
+      <blockquote>
+        <p class="prompt-text">Using Salesforce, list my open opportunities with stage, amount and close date.</p>
+      </blockquote>
+      <p>Copilot returned 16 open deals from my trial org. One row looked like this:</p>
+      <div class="table-wrap deal">
+        <table>
+          <thead><tr><th>Opportunity</th><th>Stage</th><th>Amount</th><th>Close date</th></tr></thead>
+          <tbody><tr>
+            <td data-label="Opportunity">Acme - 1250 Widgets (Sample)</td>
+            <td data-label="Stage">Qualification</td>
+            <td data-label="Amount">45,000</td>
+            <td data-label="Close date">13 December</td>
+          </tr></tbody>
+        </table>
+      </div>
+
+      <section class="compare" aria-label="Compare the two Salesforce connection statuses">
+        <div class="states">
+          <button type="button" aria-pressed="true" aria-controls="ready">1 · Ready</button>
+          <button type="button" aria-pressed="false" aria-controls="connected">2 · Connected</button>
+        </div>
+        <div aria-live="polite">
+          <p id="ready">
+            <img class="reaction" src="../../img/blob-confused.webp" alt="">
+            <span><b>Microsoft 365 admin center:</b> the connector is ready for users. Still getting a sign-in prompt? <a href="#user">Go to the plugin in Copilot.</a></span>
+          </p>
+          <p id="connected" hidden>
+            <img class="reaction" src="../../img/blob-happy-strip.webp" alt="">
+            <span><b>Copilot plugin:</b> Salesforce is connected to your account. Open a new chat and ask about your deals. <a href="#prompts">Try a pipeline review.</a></span>
+          </p>
+        </div>
+      </section>
+      <p>Already connected? <a href="#skills">Browse the Salesforce skills by task.</a></p>
+      <h2 id="edition"><a href="#edition">Check your Salesforce org first</a></h2>
+      <p>Salesforce Go showed “Purchase required” in my Developer Edition org. I switched to a 30-day Sales Cloud Enterprise trial. If you can already turn on <strong>Salesforce in Microsoft Copilot (Beta)</strong>, stay in that org.</p>
+      <p>You’ll need Salesforce admin rights and access to that admin’s inbox. On the Microsoft side, you’ll need a Global Admin or AI Admin account and a Microsoft 365 Copilot licence for each person who’ll use Salesforce.</p>
+      <h2 id="salesforce"><a href="#salesforce">Where to find Salesforce Go</a></h2>
+      <p><strong>1. Open the gear menu</strong> in the top right of Salesforce. Pick <strong>Salesforce Go</strong>. It’s the entry just below <strong>Setup</strong> in my menu.</p>
+      <figure>
+        <video width="260" height="252" aria-label="The gear opens the Setup Menu. The pointer moves to Salesforce Go, just below Setup." controls loop muted playsinline poster="00-find-salesforce-go.png" preload="none" src="00-find-salesforce-go.mp4"></video>
+        <figcaption>The gear is next to the notification bell. <a href="00-find-salesforce-go.gif">View GIF</a></figcaption>
+      </figure>
+      <p>In the search box <em>inside Salesforce Go</em>, type <strong>copilot</strong>. Open <strong>Salesforce in Microsoft Copilot (Beta)</strong>, switch on <strong>Enable/Disable Feature</strong> and confirm with <strong>Turn On</strong>.</p>
+      <figure>
+        <video width="798" height="352" aria-label="Searching for Copilot in Salesforce Go opens the beta feature and its Turn On prompt." controls loop muted playsinline poster="01-turn-on-feature.png" preload="none" src="01-turn-on-feature.mp4"></video>
+        <figcaption>Search for “copilot” and open the beta feature. <a href="01-turn-on-feature.gif">View GIF</a></figcaption>
+      </figure>
+      <p>Wait for all three checks to finish.</p>
+      <figure>
+        <video width="790" height="364" aria-label="Turning on the feature creates the permission set and the external client app, and activates the Headless 360 MCP server." controls loop muted playsinline poster="salesforce-go.png" preload="none" src="salesforce-go.mp4"></video>
+        <figcaption>Salesforce Go sets up the permission set, the MCP server and the external client app. <a href="salesforce-go.gif">View GIF</a></figcaption>
+      </figure>
+      <p>That second check activates Headless 360 (H360). It uses the Model Context Protocol (MCP) to let Copilot work with Salesforce records. Salesforce Go also creates the external client app you’ll open in step 3.</p>
+      <p><strong>2. Give people access.</strong> Under <strong>Complete the Required Steps</strong>, find <strong>Manage User Access</strong> and click <strong>Manage</strong>. Select the users, including yourself if you’re testing, and click <strong>Assign</strong>. This gives them the <strong>Salesforce in Microsoft Copilot User</strong> permission set.</p>
+      <figure>
+        <video width="804" height="354" aria-label="Selecting a user enables Assign. The Assignment Summary then shows Success." controls loop muted playsinline poster="03-assign-permission-set.png" preload="none" src="03-assign-permission-set.mp4"></video>
+        <figcaption>Check for Success in the Assignment Summary. I’ve hidden the user details. <a href="03-assign-permission-set.gif">View GIF</a></figcaption>
+      </figure>
+      <p><strong>3. Get the OAuth details.</strong> Under <strong>Finish Connecting Your External Client App</strong>, click <strong>Go to the ECA</strong>. That opens the <strong>Microsoft Copilot Integration</strong> external client app. Go to <strong>Settings &gt; OAuth Settings &gt; Consumer Key and Secret</strong>. Salesforce emails the admin a verification code before it reveals the values. Keep both out of screenshots and chat. You’ll need them in step 5.</p>
+      <figure>
+        <video width="612" height="140" aria-label="Expanding OAuth Settings reveals the Consumer Key and Secret button." controls loop muted playsinline poster="04-open-eca.png" preload="none" src="04-open-eca.mp4"></video>
+        <figcaption>Look under Settings, next to Policies. <a href="04-open-eca.gif">View GIF</a></figcaption>
+      </figure>
+      <p><strong>4. Copy the server URL.</strong> In Setup, search for <strong>MCP Servers</strong>, open <strong>Headless360 (H360) MCP Server</strong> and copy <strong>Server URL</strong>. The part after <code>/d/</code> identifies your org:</p>
+      <p><code>https://api.salesforce.com/platform/mcp/v1/d/&lt;your-my-domain&gt;/platform/headless-360</code></p>
+      <figure class="nav-clip">
+        <video width="462" height="474" aria-label="Searching Setup for MCP shows MCP Servers under Integrations, API Catalog." controls loop muted playsinline poster="05-h360-mcp-url.png" preload="none" src="05-h360-mcp-url.mp4"></video>
+        <figcaption>Pick <b>MCP Servers</b> under API Catalog. There’s a second, similarly named result above it. <a href="05-h360-mcp-url.gif">View GIF</a></figcaption>
+      </figure>
+      <figure>
+        <video width="590" height="242" aria-label="On Headless360 (H360) MCP Server, the copy icon is beside Server URL under Authentication Details." controls loop muted playsinline poster="05-server-details.png" preload="none" src="05-server-details.mp4"></video>
+        <figcaption>Use the copy icon under Authentication Details. I’ve replaced my org’s domain here. <a href="05-server-details.gif">View GIF</a></figcaption>
+      </figure>
+      <aside class="callout warn"><img alt="" class="reaction" data-strip="../../img/blob-heartbreak-strip.webp" loading="lazy" src="../../img/blob-heartbreak.webp"/><p><strong>If you’ve switched orgs:</strong> Copy the URL again. Edge kept suggesting the one from my previous org.</p></aside>
+      <h2 id="admin"><a href="#admin">The admin connects the org</a></h2>
+      <p><strong>5. Create the connector.</strong> In the <a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a>, go to <strong>Copilot &gt; Connectors &gt; Gallery</strong>. Find <strong>Salesforce (Beta)</strong> and click <strong>Add</strong>.</p>
+      <div class="table-wrap"><table>
+      <thead>
+      <tr>
+      <th>Microsoft 365 field</th>
+      <th>What I used</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>Display name</td>
+      <td>Salesforce</td>
+      </tr>
+      <tr>
+      <td>MCP URL</td>
+      <td>Server URL from step 4, pasted rather than autofilled</td>
+      </tr>
+      <tr>
+      <td>Authentication type</td>
+      <td>OAuth 2.0</td>
+      </tr>
+      <tr>
+      <td>OAuth Client ID</td>
+      <td>Consumer Key from step 3</td>
+      </tr>
+      <tr>
+      <td>OAuth Client secret</td>
+      <td>Consumer Secret from step 3</td>
+      </tr>
+      </tbody>
+      </table></div>
+      <figure>
+        <video width="900" height="492" aria-label="The connector form maps the org URL, Consumer Key and Consumer Secret to the MCP and OAuth fields." controls loop muted playsinline poster="06-connector-form.png" preload="none" src="06-connector-form.mp4"></video>
+        <figcaption>I’ve replaced the org domain and OAuth values with placeholders. <a href="06-connector-form.gif">View GIF</a></figcaption>
+      </figure>
+      <p>Click <strong>Authorize</strong>, sign in as a Salesforce admin and approve the request. I saw <strong>Authorization successful</strong> and a list of skills. The Tools section still said “No tools are available yet”. The tools appeared after I created the connection.</p>
+      <aside class="callout tip"><img alt="" class="reaction" data-strip="../../img/blob-think-strip.webp" loading="lazy" src="../../img/blob-think.webp"/><p><strong>Before you click Create:</strong> Check <strong>Who can use this connector</strong>. Mine defaulted to the whole organisation. Limit it to your pilot group if that’s who should have access. Review <strong>Notice</strong>, tick the checkbox and click <strong>Create</strong>. Wait for <strong>Success</strong>. If Edge offers to save the client details as a password, choose <strong>Not now</strong>.</p></aside>
+      <figure>
+        <video width="900" height="500" aria-label="Ticking Notice enables Create. Microsoft 365 then confirms the connection." controls loop muted playsinline poster="07-authorize-success.png" preload="none" src="07-authorize-success.mp4"></video>
+        <figcaption>Once you’ve read the notice, tick the box to enable Create. <a href="07-authorize-success.gif">View GIF</a></figcaption>
+      </figure>
+      <p><strong>6. Finish in Salesforce Go.</strong> Tick <strong>Finish Connecting Your External Client App</strong> and <strong>Connect Microsoft Copilot to Salesforce</strong>.</p>
+      <figure>
+        <video width="796" height="340" aria-label="Back in Salesforce Go, both remaining checkboxes turn blue under Complete the Required Steps." controls loop muted playsinline poster="08-steps-complete.png" preload="none" src="08-steps-complete.mp4"></video>
+        <figcaption>Back in Salesforce Go, the last two boxes are yours to tick. <a href="08-steps-complete.gif">View GIF</a></figcaption>
+      </figure>
+      <p><strong>7. Check the connection.</strong> Back in <strong>Copilot &gt; Connectors &gt; Your Connections</strong>, open Salesforce. Look for <strong>Ready</strong> and check the rollout audience. I could see skills including <code>/pipeline-review</code>, <code>/deal-review</code> and <code>/call-prep</code>.</p>
+      <figure>
+        <video width="348" height="260" aria-label="The connector panel loads the Ready status and shows who can use the connector." controls loop muted playsinline poster="09-connector-ready.png" preload="none" src="09-connector-ready.mp4"></video>
+        <figcaption>Ready is the admin’s checkpoint. The next step happens in Copilot. <a href="09-connector-ready.gif">View GIF</a></figcaption>
+      </figure>
+      <h2 id="user"><a href="#user">Each user connects their own account</a></h2>
+      <p><strong>8. Add the plugin.</strong> In Microsoft 365 Copilot, open <strong>Plugins</strong> in the sidebar or under <strong>Settings and more</strong>.</p>
+      <figure class="nav-clip">
+        <video width="360" height="408" aria-label="The Copilot sidebar loads with Plugins just below Automations." controls loop muted playsinline poster="10-add-plugin.png" preload="none" src="10-add-plugin.mp4"></video>
+        <figcaption>In my sidebar, Plugins was just below Automations. <a href="10-add-plugin.gif">View GIF</a></figcaption>
+      </figure>
+      <p>Search for <strong>Salesforce</strong>. Look for “Securely retrieve live data from Salesforce via managed MCP”. Click <strong>Add</strong>.</p>
+      <figure>
+        <video width="352" height="130" aria-label="On the managed Salesforce plugin, Add changes to Adding and then Try in chat." controls loop muted playsinline poster="10-install-plugin.png" preload="none" src="10-install-plugin.mp4"></video>
+        <figcaption>“Try in chat” means the plugin is installed. I still had to sign in. <a href="10-install-plugin.gif">View GIF</a></figcaption>
+      </figure>
+      <p>Open the plugin on the <strong>Cowork</strong> tab. Switch on <strong>Enable Salesforce</strong>, then click <strong>Connect</strong> under <strong>Connections</strong>. Sign in with your own Salesforce account. Wait for <strong>Salesforce: Connected</strong>, then open a new chat and try the prompt at the top.</p>
+      <aside class="callout ok"><img alt="" class="reaction" data-strip="../../img/blob-happy-strip.webp" loading="lazy" src="../../img/blob-happy.webp"/><p><strong>The sign-in that mattered:</strong> If the “Sign in to Salesforce” button in the admin center is greyed out or times out, you can skip it. Copilot used the connection I made inside the plugin.</p></aside>
+      <h2 id="errors"><a href="#errors">What I’d check if it still won’t connect</a></h2>
+      <details><summary>“Authorization failed”</summary><p>On the connector form: clear the MCP URL field. Paste the current org’s URL again, check the key and secret belong to that org’s app, then click <strong>Authorize</strong>.</p></details>
+      <details><summary>“Sign-in failed. Please try again”</summary><p>The full error was “Target endpoint does not match any of the target URLs for this OAuth configuration”. I’d created the connector with the old URL. Editing it afterwards didn’t fix sign-in. I deleted the incorrect trial connection under <strong>Your Connections</strong> and added <strong>Salesforce (Beta)</strong> again with the right values. Check who depends on a shared connection before replacing it.</p></details>
+      <details><summary>“Could not verify connection”</summary><p>I’d opened the plugin for the connector I’d just deleted. Search <strong>Plugins</strong> again, install the current managed MCP entry and connect there.</p></details>
+      <details><summary>Why I had two Salesforce plugins</summary><p>I’d built a custom Salesforce MCP integration before trying Copilotforce. My old “Salesforce for Cowork” plugin was still picking up my prompts. That explained the “token-store authentication” error in my chat. I removed my own plugin and started a new chat with the managed Salesforce entry. You can skip this if you’re starting fresh.</p></details>
+      <details><summary>Connect is greyed out or Copilot keeps asking you to sign in</summary><p>Switch on <strong>Enable Salesforce</strong> first. Check for <strong>Salesforce: Connected</strong> and try a fresh chat. My old chat kept the failed sign-in state.</p></details>
+      <details><summary>Connected, but no records</summary><p>Check the user’s permission set from step 2 and whether they own open opportunities in that org.</p></details>
+      <h2 id="skills"><a href="#skills">Which Salesforce skill should I use?</a></h2>
+      <p>For a call tomorrow, I’d use <code>/call-prep</code>. For a deal that hasn’t moved in a month, I’d try <code>/deal-advance-gap</code>. Type <code>/</code> in Copilot Chat or open <strong>Add content &gt; Agents &amp; Skills &gt; Salesforce</strong> to browse.</p>
+      <figure>
+        <video width="470" height="354" aria-label="The Salesforce skill picker scrolls from account-context through win-loss-review in Copilot Chat." controls loop muted playsinline poster="11-salesforce-skills.png" preload="none" src="11-salesforce-skills.mp4"></video>
+        <figcaption>Here’s the list I saw in Copilot Chat. <a href="11-salesforce-skills.gif">View GIF</a></figcaption>
+      </figure>
+      <details class="skills">
+        <summary>Browse all 38 sales skills + 1 display helper</summary>
+        <p>I counted 39 entries in the picker. I’ve grouped the 38 sales tasks below and put the one that formats the results at the end. I checked the names against <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/salesforce-admin-published-federated-connector#available-skills">Microsoft Learn</a>. I haven’t tried every skill.</p>
+        <h3>Accounts and customers</h3>
+        <ul>
+          <li><code>/account-context</code> Get up to speed on an account, its contacts and open deals.</li>
+          <li><code>/account-plan</code> Review or build an account plan and confirm changes before saving.</li>
+          <li><code>/account-tiering</code> Rank accounts by fit and engagement.</li>
+          <li><code>/customer-health</code> Check adoption and renewal risks before a business review.</li>
+          <li><code>/customer-voice</code> Pull customer quotes from calls and emails with their sources.</li>
+          <li><code>/expansion-whitespace</code> Find products a customer might need but doesn’t own.</li>
+          <li><code>/renewal-radar</code> See which renewals are coming up and which look risky.</li>
+          <li><code>/stakeholder-map</code> Identify decision makers and gaps in your relationships.</li>
+        </ul>
+        <h3>Deals and pipeline</h3>
+        <ul>
+          <li><code>/pipeline-review</code> Find stalled opportunities across your pipeline.</li>
+          <li><code>/deal-review</code> Check how well you’ve qualified one deal and what to do next.</li>
+          <li><code>/deal-advance-gap</code> Find out what’s missing before a deal can move to the next stage.</li>
+          <li><code>/deal-signals</code> Spot encouraging signs and warning signs across open deals.</li>
+          <li><code>/deal-slip-scenario</code> Estimate the impact if a deal slips, shrinks or falls through.</li>
+          <li><code>/close-plan</code> Work backwards from signature to dates and owners.</li>
+          <li><code>/handle-objection</code> Prepare a response using deal history and approved material.</li>
+          <li><code>/salesforce-hygiene-check</code> Flag overdue close dates and deals with no logged activity for at least 14 days.</li>
+        </ul>
+        <h3>Prospecting and outreach</h3>
+        <ul>
+          <li><code>/research-prospect</code> Check a new company or contact against Salesforce and web sources.</li>
+          <li><code>/lead-triage</code> Decide which leads to contact first and who should follow up.</li>
+          <li><code>/assign-target-to-sdr</code> Assign a lead or contact to an Agentforce Engagement Agent after confirmation.</li>
+          <li><code>/executive-movement</code> Check leadership changes and see which accounts they affect.</li>
+          <li><code>/event-invite-list</code> Shortlist people to invite based on location, fit and open deals.</li>
+          <li><code>/draft-outreach</code> Draft an email based on previous conversations and CRM records.</li>
+          <li><code>/voice-profile</code> Use sent emails to capture your writing style for future drafts.</li>
+          <li><code>/inbox-sweep</code> Find customer threads that need a reply and draft responses.</li>
+        </ul>
+        <h3>Meetings and follow-up</h3>
+        <ul>
+          <li><code>/calendar-events</code> See Salesforce events in local time with the related records.</li>
+          <li><code>/schedule-meeting</code> Suggest times, draft an invitation or log a confirmed event.</li>
+          <li><code>/call-prep</code> Put together a meeting brief from Salesforce and recent messages.</li>
+          <li><code>/summarize-conversation-transcript</code> Pull decisions and next steps from a recorded call.</li>
+          <li><code>/call-follow-up</code> Draft the customer email, an internal recap or proposed CRM updates.</li>
+          <li><code>/log-activity</code> Draft a Salesforce task and save it after confirmation.</li>
+          <li><code>/query-activity-history</code> Build a timeline of past tasks and meetings.</li>
+        </ul>
+        <h3>Planning and team reviews</h3>
+        <ul>
+          <li><code>/daily-briefing</code> See today’s calls, commitments and deals that need attention.</li>
+          <li><code>/weekly-wrap</code> Review wins, losses and what’s due to close next week.</li>
+          <li><code>/rep-context</code> Check a rep’s quarter against their activity and quota.</li>
+          <li><code>/team-pipeline</code> Compare stages across the team and spot deals that need coaching.</li>
+          <li><code>/forecast-narrative</code> Explain what changed in the forecast and the gap to quota.</li>
+          <li><code>/win-loss-review</code> Look for patterns in closed deals and where you lost them.</li>
+          <li><code>/find-internal-answer</code> Find an internal policy, approver or colleague who can help.</li>
+        </ul>
+        <h3>Displaying results</h3>
+        <p><code>/using-display-widget</code> Show the Salesforce data you’ve gathered in a widget in the chat.</p>
+      </details>
+      <h2 id="prompts"><a href="#prompts">Once the rows come back, ask about the deals</a></h2>
+      <p>I’d start with the table because I can check it against Salesforce. Then I’d type <code>/</code> in Copilot Chat, pick the pipeline skill and ask:</p>
+      <blockquote>
+        <p class="prompt-text">/pipeline-review Which of my Salesforce deals close this month, which are overdue or at risk, and what’s the one deal I should push today?</p>
+      </blockquote>
+      <p>For a call, I’d give Cowork a more specific job:</p>
+      <blockquote>
+        <p class="prompt-text">Prep me for my Acme call tomorrow. Pull the open Acme opportunities from Salesforce and recent conversations from Outlook and Teams. Give me a one-page brief and draft a follow-up email. Show me the task you’d add to the biggest deal before you log it.</p>
+      </blockquote>
+      <h2 id="tested"><a href="#tested">Tested</a></h2>
+      <p>Works, with caveats. I tested this on 13 December 2026 with a Sales Cloud Enterprise trial and Microsoft 365 Copilot Chat. The 16 deals were trial records. The Cowork prompt is a suggestion.</p>
+
+      <section class="author" aria-label="About the author">
+        <img class="avatar" src="../../img/blob-head.png" alt="">
+        <div>
+          <p class="who">Fiza Musthafa</p>
+          <p>I build agent, workflow and app experiences with Copilot Studio and Power Platform, then write up the parts that took longer than they should have. Views are my own.</p>
+          <p class="cite">Cite as: Musthafa, F. (2026). Copilotforce: How I connected Salesforce to Microsoft 365 Copilot. Fiza in the Loop.</p>
+        </div>
+      </section>
+    </article>
+
+    <nav class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#edition">Check your Salesforce org first</a></li>
+        <li><a href="#salesforce">Where to find Salesforce Go</a></li>
+        <li><a href="#admin">The admin connects the org</a></li>
+        <li><a href="#user">Each user connects their own account</a></li>
+        <li><a href="#errors">What I’d check if it still won’t connect</a></li>
+        <li><a href="#skills">Browse the Salesforce skills</a></li>
+        <li><a href="#prompts">Once the rows come back, ask about the deals</a></li>
+        <li><a href="#tested">Tested</a></li>
+      </ol>
+      <a class="md" href="../setup-salesforce-in-copilot.md">View as Markdown</a>
+    </nav>
+  </div>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span class="goodbye">See you next time! <img class="reaction" src="../../img/blob-wave-strip.webp" loading="lazy" alt=""></span>
+      <p>Written by Fiza Musthafa. I draft with AI sometimes and edit everything myself. This post is also available as <a href="../setup-salesforce-in-copilot.md">Markdown</a>, listed in <a href="../../llms.txt">llms.txt</a>. Views are my own.</p>
+      <span><a href="https://www.linkedin.com/in/fiza-musthafa-3a5a15236/">LinkedIn</a> · <a href="https://github.com/fizamusthafa">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const clips = document.querySelectorAll("figure video");
+    const playback = new IntersectionObserver(entries => {
+      for (const { target, intersectionRatio, isIntersecting } of entries) {
+        if (!isIntersecting) target.pause();
+        else if (intersectionRatio >= 0.6 && !reducedMotion.matches) {
+          target.play().catch(error => {
+            if (error.name !== "AbortError") console.warn("Use the video controls or GIF link to play this clip.", error);
+          });
+        }
+      }
+    }, { threshold: [0, 0.6] });
+    clips.forEach(clip => playback.observe(clip));
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) clips.forEach(clip => clip.pause());
+    });
+
+    const states = document.querySelectorAll(".states button");
+    states.forEach(button => button.addEventListener("click", () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
+      for (const state of states) {
+        const panel = document.getElementById(state.getAttribute("aria-controls"));
+        const selected = state === button;
+        state.setAttribute("aria-pressed", String(selected));
+        panel.hidden = !selected;
+        const img = panel.querySelector("img");
+        if (selected && panel.id === "ready") img.src = "../../img/blob-confused-strip.webp";
+        img.classList.toggle("play", selected);
+      }
+    }));
+  </script>
+</body>
+</html>

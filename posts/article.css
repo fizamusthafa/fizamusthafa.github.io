@@ -1,0 +1,79 @@
+.band { background: var(--primary-soft); border-bottom: 2px solid var(--text); }
+.post-head { position: relative; padding: 44px 180px 44px 0; }
+.peek { position: absolute; right: 0; bottom: 0; width: 160px; height: 105px; overflow: hidden; }
+.peek img { display: block; width: 100%; transform-origin: center bottom; }
+.reaction { display: block; width: 60px; height: 60px; object-fit: cover; object-position: 100% center; }
+.reaction[data-strip]:not(.play) { object-fit: contain; object-position: center; }
+.site-foot .wrap::before { content: none; }
+.goodbye {
+  position: absolute; bottom: 100%; right: 0; display: flex; align-items: center;
+  gap: 8px; font: 600 17px var(--hand); color: var(--primary);
+}
+.goodbye img { width: 76px; height: 76px; }
+@media (prefers-reduced-motion: no-preference) {
+  .peek img { animation: peek 1.6s ease-out both; }
+  .reaction.play, .reaction.on { animation: react 1.5s steps(15) both; }
+  .goodbye .reaction { animation-duration: 2.1s; }
+}
+@keyframes peek {
+  0% { transform: translateY(60%); }
+  45% { transform: translateY(-13%) rotate(-5deg); }
+  70% { transform: translateY(-9%) rotate(3deg); }
+  100% { transform: none; }
+}
+/* Sixteen square frames. Keep the final expression visible after each reaction. */
+@keyframes react { from { object-position: 0% center; } to { object-position: 100% center; } }
+.post-head h1 { margin: 10px 0 0; max-width: 26ch; font: 700 clamp(34px, 5vw, 58px)/1.08 var(--serif); letter-spacing: -.045em; text-wrap: balance; }
+.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 22px; color: var(--muted); font-size: 16px; }
+.post-meta a { color: var(--text-2); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 680px) 240px; justify-content: space-between; gap: 64px; padding-top: 40px; }
+.content > p { margin: 0 0 24px; }
+.content > p:first-child { font-size: 21px; color: var(--text); }
+.content h2 {
+  margin: 48px 0 16px; font: 700 32px/1.2 var(--serif); letter-spacing: -.035em; color: var(--primary);
+}
+.content h2 a { color: inherit; text-decoration: none; }
+.content h2 a:hover::after { content: " #"; color: var(--muted); }
+
+.toc { position: sticky; top: 24px; align-self: start; font-size: 15px; }
+.toc h2 { margin: 0 0 10px; font: 700 21px var(--serif); }
+.toc ol { margin: 0; padding: 0; list-style: none; }
+.toc a {
+  display: block; padding: 5px 0 5px 12px; border-left: 2px solid var(--border);
+  color: var(--text-2); text-decoration: none; transition: color 150ms, border-color 150ms;
+}
+.toc a:hover { color: var(--text); }
+.toc a.active { border-left-color: var(--primary); color: var(--primary); font-weight: 600; }
+.toc .md { display: inline-flex; margin-top: 22px; font-weight: 600; }
+
+.callout {
+  display: flex; gap: 16px; align-items: start; margin: 32px 0; padding: 20px;
+  border-radius: 18px; background: var(--primary-soft); font-size: 18px;
+}
+.callout p { margin: 0; }
+.callout p + p { margin-top: 10px; }
+.callout strong { color: var(--text); }
+.callout img { flex: none; }
+.callout.warn { background: var(--warn-soft); }
+.callout.ok { background: var(--ok-soft); }
+
+.author { margin-top: 56px; padding: 24px; border-radius: 12px; background: var(--surface); display: grid; grid-template-columns: 64px 1fr; gap: 18px; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--primary); }
+.author p { margin: 0; font-size: 17px; color: var(--text-2); }
+.author .who { margin-bottom: 4px; color: var(--text); font: 700 18px var(--font-head); }
+.author .cite { margin-top: 10px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 1040px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 720px) {
+  .post-head { padding: 32px 0 20px; }
+  .peek { width: 88px; height: 58px; }
+  .post-meta { padding-right: 92px; }
+  .content > p:first-child { font-size: 19px; }
+  .callout { display: block; padding: 16px; }
+  .callout img { float: left; margin: 0 12px 4px 0; width: 48px; height: 48px; }
+  .author { grid-template-columns: 1fr; }
+}

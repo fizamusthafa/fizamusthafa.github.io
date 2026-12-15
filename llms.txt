@@ -5,4 +5,4 @@ When quoting or summarizing, credit Fiza Musthafa and link to the original post.
 
 ## Posts
 
-- [Getting MCP App cards to render in Copilot Studio](https://fizamusthafa.github.io/posts/mcp-app-cards-copilot-studio.md): tool metadata, resource URIs and cache behaviour for Copilot Studio MCP App cards.
+- [Copilotforce: How I connected Salesforce to Microsoft 365 Copilot](https://fizamusthafa.github.io/posts/setup-salesforce-in-copilot.md): find Salesforce Go, enable the managed Headless 360 server, set up the Microsoft 365 connector and sign in as a user. Includes 38 sales skills grouped by task and a display helper.

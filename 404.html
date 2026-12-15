@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page not found | Fiza in the Loop</title>
+  <script>
+    if (location.protocol !== "file:") {
+      const base = document.createElement("base");
+      base.href = "/";
+      document.head.append(base);
+    }
+    document.documentElement.dataset.theme =
+      localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <link rel="stylesheet" href="site.css">
+  <style>
+    body { display: grid; place-items: center; min-height: 100svh; text-align: center; }
+    img { display: block; margin: auto; width: min(50%, 180px); }
+    h1 { margin: .4em 0; font: 700 clamp(36px, 6vw, 64px)/1.1 var(--serif); letter-spacing: -.04em; }
+    p { color: var(--text-2); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <img src="img/blob-confused.webp" alt="Blob Fiza looks puzzled">
+    <h1>404. I lost the loop.</h1>
+    <p>I can't find that page.</p>
+    <a class="read" href="index.html">&#8592; Back to Fiza in the Loop</a>
+  </main>
+</body>
+</html>

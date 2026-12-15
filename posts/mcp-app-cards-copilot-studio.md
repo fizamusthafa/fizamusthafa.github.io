@@ -2,6 +2,7 @@
 title: Getting MCP App cards to render in Copilot Studio
 author: Fiza Musthafa
 blog: Fiza in the Loop
+draft: true
 published: 2026-12-10
 canonical_url: https://fizamusthafa.github.io/posts/mcp-app-cards-copilot-studio/
 tags: [Copilot Studio, MCP, Agent UX]

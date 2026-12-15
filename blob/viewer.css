@@ -1,32 +1,32 @@
 .blob-figure {
-  width: min(100%, 360px); margin: 8px auto 0; overflow: hidden;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--raised);
-  box-shadow: 0 1px 2px rgb(20 30 50 / .06), 0 12px 28px rgb(20 30 50 / .1);
+  position: relative; width: min(100%, 480px); margin: 0 auto;
+  aspect-ratio: 480 / 337; overflow: hidden;
 }
-.blob-stage { position: relative; aspect-ratio: 1 / .74; overflow: hidden; background: var(--primary-soft); }
-.blob-stage img, .blob-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.blob-stage img { padding: 8px 12px 0; object-fit: contain; object-position: center bottom; }
-.blob-stage canvas { cursor: grab; touch-action: pan-y; }
+.desk, .blob-stage, .blob-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.desk .night, [data-theme="dark"] .desk .day { display: none; }
+[data-theme="dark"] .desk .night { display: inline; }
+.blob-stage img { position: absolute; width: 64%; left: 18%; bottom: -42%; }
+.blob-figure[data-ready] .blob-stage img { display: none; }
+.blob-stage canvas { cursor: grab; touch-action: pan-y; transition: transform 300ms ease; }
+/* The desk edge clips the lower face during Peek. Other poses need room to wave or fly. */
+.blob-stage[data-pose="Peek"] canvas { transform: translateY(30%) scale(1.5); }
 .blob-stage canvas:active { cursor: grabbing; }
-.blob-stage canvas:focus-visible { outline-offset: -3px; }
-.blob-figure[data-ready] .blob-stage img { visibility: hidden; }
-.blob-ledge {
-  position: absolute; inset: auto 0 0; height: 18%; pointer-events: none;
-  border-top: 1px solid var(--border); background: var(--raised);
-  box-shadow: 0 -4px 12px rgb(20 30 50 / .08);
+.blob-stage:has(canvas:focus-visible) { outline: 2px dashed var(--primary); outline-offset: -4px; }
+.hello {
+  position: absolute; right: 4%; top: 14%; transform: rotate(9deg); color: var(--primary);
+  font: 600 clamp(17px, 2vw, 24px)/1.2 var(--hand); pointer-events: none;
 }
-.blob-figure[data-ready] .blob-ledge { height: 33%; transition: transform 200ms ease; }
-.blob-figure[data-ready] .blob-stage:not([data-pose="Peek"]) .blob-ledge { transform: translateY(110%); }
-.blob-controls, .blob-status { padding: 8px 14px 12px; color: var(--text-2); font: 600 14px/1.5 var(--font-body); }
-.blob-status:not([hidden]) { display: block; }
-.blob-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.blob-controls, .blob-status {
+  position: absolute; top: 2%; left: 0; color: var(--text-2); font: 600 14px/1.45 var(--font-body);
+}
+.blob-controls summary { cursor: pointer; padding: 6px 10px; border-radius: 20px; }
+.blob-controls details[open], .blob-controls summary:hover { background: var(--raised); box-shadow: var(--shadow); }
+.blob-controls details { border-radius: 16px; }
+.blob-actions { padding: 4px 12px 12px; }
 .blob-actions select, .blob-actions button {
-  min-height: 36px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px;
+  min-height: 36px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 18px;
   background: var(--raised); color: var(--text); font: inherit; cursor: pointer;
 }
-.blob-actions button { min-width: 64px; }
 .blob-actions button:hover, .blob-actions select:hover { border-color: var(--primary); }
 .blob-hint { display: block; margin-top: 6px; font-weight: 400; }
-@media (prefers-reduced-motion: reduce) {
-  .blob-figure[data-ready] .blob-ledge { transition: none; }
-}
+.blob-status { font-size: 12px; max-width: 60%; }
