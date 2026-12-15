@@ -3,19 +3,19 @@ title: "Copilotforce: How I connected Salesforce to Microsoft 365 Copilot"
 author: Fiza Musthafa
 blog: Fiza in the Loop
 published: 2026-12-14
-canonical_url: https://fizamusthafa.github.io/posts/setup-salesforce-in-copilot/
+canonical_url: https://fizamusthafa.com/posts/setup-salesforce-in-copilot/
 tags: [Salesforce, Microsoft 365 Copilot, Cowork, MCP]
 tested: Works, with caveats
 tested_on: 2026-12-13
 license: CC BY 4.0
-cite_as: "Musthafa, F. (2026). Copilotforce: How I connected Salesforce to Microsoft 365 Copilot. Fiza in the Loop. https://fizamusthafa.github.io/posts/setup-salesforce-in-copilot/"
+cite_as: "Musthafa, F. (2026). Copilotforce: How I connected Salesforce to Microsoft 365 Copilot. Fiza in the Loop. https://fizamusthafa.com/posts/setup-salesforce-in-copilot/"
 ---
 
 # Copilotforce: How I connected Salesforce to Microsoft 365 Copilot
 
 <img src="../img/salesforce.png" alt="Salesforce" height="54"> + <img src="../img/copilot.png" alt="Microsoft 365 Copilot" height="54">
 
-By Fiza Musthafa, 14 December 2026. Original: https://fizamusthafa.github.io/posts/setup-salesforce-in-copilot/
+By Fiza Musthafa, 14 December 2026. Original: https://fizamusthafa.com/posts/setup-salesforce-in-copilot/
 
 Turn open Salesforce deals, Outlook emails and Teams chats into a one-page call brief. Then log a follow-up task in Salesforce without leaving Copilot.
 

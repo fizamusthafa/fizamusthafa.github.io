@@ -1,6 +1,8 @@
 # Fiza in the Loop
 
-GitHub Pages serves this directory from `main`. Open `index.html` in Edge for a local preview.
+GitHub Pages serves this directory from `main` at [fizamusthafa.com](https://fizamusthafa.com/). Keep the root `CNAME` file in the published branch. Cloudflare manages DNS: the root uses the four [GitHub Pages A records](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#configuring-an-apex-domain), and `www` points to `fizamusthafa.github.io`. Both use DNS only. Keep the GitHub verification TXT record in place.
+
+Open `index.html` in Edge for a local preview.
 
 The homepage uses the original Blob Fiza GLB and its nine animation clips. The desk edge crops the Peek pose and the loading/WebGL fallback. Tap to wave, drag to turn, or open **Blob Fiza** to change poses and pause. With reduced motion enabled, Peek starts paused.
 
