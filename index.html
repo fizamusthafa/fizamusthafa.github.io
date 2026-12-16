@@ -14,7 +14,6 @@
   <link rel="preload" as="image" href="img/blob-peek.webp">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="blob/viewer.css">
-  <script defer src="prompts.js"></script>
   <script defer src="blob/viewer.bundle.js"></script>
   <style>
     .hero {
@@ -80,29 +79,29 @@
     @media (prefers-reduced-motion: reduce) { .sk [data-a] { opacity: 1; } }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 7%; padding-top: 42px; align-items: start; }
     .label { margin: 0 0 22px; font: 700 32px/1.2 var(--serif); letter-spacing: -.035em; }
-    .post h3 { margin: 0; font: 700 clamp(24px, 2.3vw, 31px)/1.2 var(--font-head); letter-spacing: -.025em; text-wrap: balance; }
+    .post { display: grid; grid-template-columns: clamp(140px, 15vw, 174px) 1fr; gap: 26px; align-items: start; container-type: inline-size; }
+    .post h3 { margin: 0; font: 700 clamp(23px, 4cqi, 29px)/1.2 var(--font-head); letter-spacing: -.03em; text-wrap: balance; }
     .post h3 a { color: var(--text); text-decoration: none; }
     .post h3 a:hover { color: var(--primary); }
-    .post p { margin: 14px 0 20px; color: var(--text-2); font-size: 17px; }
-    .post-meta, .links, .sample { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .post-meta {
-      justify-content: space-between; margin-bottom: 14px; padding: 10px 16px;
-      border-radius: 14px; background: var(--primary-soft); color: var(--text-2); font-size: 14px;
+    .post p { margin: 10px 0 12px; color: var(--text-2); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
+    .post-meta { font: 500 14px/1.5 var(--font-body); color: var(--muted); margin-bottom: 6px; }
+    .guide { display: inline-block; font: 700 16px/1.6 var(--font-head); text-decoration: none; }
+    .guide:hover { text-decoration: underline; }
+    .illustration {
+      position: relative; display: grid; place-items: center; margin-top: 13px; aspect-ratio: 1.15;
+      background: var(--primary-soft); border-radius: 21px; transform: rotate(-3deg);
     }
-    .post-meta .product-pair { gap: 10px; }
-    .post-meta .product-pair img { height: 36px; }
-    .post-meta .product-pair svg { width: 16px; }
-    .links { justify-content: space-between; margin-top: 18px; font: 700 17px var(--font-head); }
-    .sample { border-radius: 18px; background: var(--primary-soft); padding: 18px 22px; gap: 20px; font-size: 15px; }
-    .sample > button { background: var(--raised); color: var(--text); border: 1px solid var(--border); padding: 10px 15px; border-radius: 24px; font: 650 15px var(--font-head); cursor: pointer; }
-    .sample > button:hover { box-shadow: 0 0 0 2px var(--primary); }
-    .output { background: var(--raised); border-radius: 12px; padding: 12px 16px; flex: 1 1 260px; }
-    .output strong { display: block; font-size: 13px; color: var(--primary); }
+    .stars { position: absolute; width: 100%; height: 100%; }
+    .product-pair { width: 84%; justify-content: center; gap: 4%; transform: rotate(3deg); }
+    .product-pair img { width: 40%; height: auto; }
+    .product-pair img:last-child { width: 30%; }
+    .product-pair svg { width: 22%; }
     .note { position: relative; margin-top: 32px; padding: 29px 24px 20px; background: #fff1b9; color: #3d3042; transform: rotate(2deg); box-shadow: var(--shadow); }
-    .note::before {
+    .note::before, .illustration::before {
       content: ""; position: absolute; left: 32%; width: 36%; top: -10px; height: 26px; background: #ffb396ba;
       transform: rotate(-7deg); clip-path: polygon(0 0,100% 0,98% 25%,100% 46%,98% 70%,100% 100%,0 100%,2% 68%,0 40%,2% 23%);
     }
+    .illustration::before { height: 21px; transform: rotate(8deg); }
     .note .hand { margin: 0 0 12px; color: inherit; font-size: 20px; letter-spacing: -.04em; }
     .note p { margin: 0; font-size: 16px; line-height: 1.55; }
     .signoff { margin: 44px 0 0; color: var(--text-2); font-size: 17px; }
@@ -118,7 +117,14 @@
       .layout { gap: 20px; padding-top: 26px; }
       .label { font-size: 27px; margin-bottom: 16px; }
       .note { margin: 24px auto 0; width: min(94%, 355px); }
-      .sample { padding: 16px; gap: 12px; }
+    }
+    @container (max-width: 550px) {
+      .illustration { grid-area: 1/1; width: 110px; aspect-ratio: 1.9; margin: 0; border-radius: 13px; transform: none; }
+      .illustration::before, .stars { display: none; }
+      .product-pair { transform: none; }
+      .story { grid-area: 1/1/2/-1; }
+      .post-meta { display: flex; align-items: center; justify-content: end; margin: 0 0 14px 120px; min-height: 58px; font-size: 13px; text-align: right; }
+      .post p { font-size: 16px; }
     }
   </style>
 </head>
@@ -233,30 +239,25 @@
         <h2 class="label" id="recent">Latest writing</h2>
 
         <article class="post">
-          <div class="post-meta">
+          <div class="illustration">
+            <svg class="stars" viewBox="0 0 160 126" aria-hidden="true">
+              <path d="M25 9q1 11 10 12-9 1-10 12-1-11-10-12Q24 20 25 9Zm110 83q1 10 9 11-8 1-9 11-1-10-9-11 8-1 9-11Z" fill="#ffc95b" stroke="#392640" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="m130 24 4-8m3 13 8-3M22 100l6-6m1 12 3-6" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
             <div class="product-pair">
               <img src="img/salesforce.png" width="330" height="231" alt="Salesforce">
-              <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-                <path d="M4 17Q14 15 28 15M16 4Q15 18 17 28"/>
+              <svg viewBox="0 0 48 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 22C17 24 33 4 22 4S16 35 44 12m-10 1 10-1-2 10"/>
               </svg>
               <img src="img/copilot.png" width="330" height="310" alt="Microsoft 365 Copilot">
             </div>
-            <time datetime="2026-12-14">14 Dec 2026</time>
           </div>
-          <h3><a href="posts/setup-salesforce-in-copilot/index.html">Copilotforce: How I connected Salesforce to Microsoft 365 Copilot</a></h3>
-          <p>Turn open Salesforce deals, Outlook emails and Teams chats into a one-page call brief. Then log a follow-up task in Salesforce without leaving Copilot.</p>
-          <div class="sample">
-            <div class="output" id="answer" aria-live="polite">
-              <div id="prompt"><strong>What I asked Copilot Chat</strong><span class="prompt-text">Using Salesforce, list my open opportunities with stage, amount and close date.</span></div>
-              <div id="result" hidden>
-                <strong>16 open deals in the trial org</strong>
-                <b>Acme - 1250 Widgets (Sample)</b><br>Qualification · 45,000 · 13 December<br>
-                <a href="posts/setup-salesforce-in-copilot/index.html#user">Where I signed in &#8594;</a>
-              </div>
-            </div>
-            <button id="swap" type="button" aria-controls="answer">Show the result &#8594;</button>
+          <div class="story">
+            <div class="post-meta"><span><time datetime="2026-12-14">14 Dec 2026</time> &nbsp;·&nbsp; 8 steps</span></div>
+            <h3><a href="posts/setup-salesforce-in-copilot/index.html">Copilotforce: Use Salesforce in Microsoft 365 Copilot</a></h3>
+            <p>Prep for a call with Salesforce deals, Outlook emails and Teams chats. Then log the follow-up in Salesforce without leaving Copilot.</p>
+            <a class="guide" href="posts/setup-salesforce-in-copilot/index.html">Read the guide &#8594;</a>
           </div>
-          <div class="links"><a href="posts/setup-salesforce-in-copilot/index.html">Read the setup guide &#8594;</a><span class="tested warn">Works, with caveats</span></div>
         </article>
       </section>
 
@@ -294,14 +295,6 @@
       };
       t.addEventListener("mouseenter", fit);
       t.addEventListener("focus", fit);
-    });
-
-    const swap = document.getElementById("swap");
-    const result = document.getElementById("result");
-    swap.addEventListener("click", () => {
-      result.hidden = !result.hidden;
-      document.getElementById("prompt").hidden = !result.hidden;
-      swap.textContent = result.hidden ? "Show the result \u2192" : "Show the prompt";
     });
 
   </script>

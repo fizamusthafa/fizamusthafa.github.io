@@ -19,25 +19,23 @@ By Fiza Musthafa, 14 December 2026. Original: https://fizamusthafa.com/posts/set
 
 Turn open Salesforce deals, Outlook emails and Teams chats into a one-page call brief. Then log a follow-up task in Salesforce without leaving Copilot.
 
-**TL;DR:** I turned on **Salesforce in Microsoft Copilot (Beta)** in [Salesforce Go](#where-to-find-salesforce-go). Salesforce hosts the MCP server, so I didn’t need to build one. I used the server URL and OAuth details from the same org in Microsoft 365. **Ready** meant the admin setup was done. I still had to [connect my own account](#each-user-connects-their-own-account) in Copilot.
+**TL;DR:** [Check that your Salesforce org qualifies](#prerequisites-does-your-salesforce-org-qualify) before you set up the connector. I turned on **Salesforce in Microsoft Copilot (Beta)** in [Salesforce Go](#where-to-find-salesforce-go). Salesforce hosts the MCP server, so I didn’t need to build one. I used the server URL and OAuth details from the same org in Microsoft 365. **Ready** meant the admin setup was done. I still had to [connect my own account](#each-user-connects-their-own-account) in Copilot.
 
-Here’s what I asked in a new Copilot Chat:
-
-> Using Salesforce, list my open opportunities with stage, amount and close date.
-
-Copilot returned 16 open deals from my trial org. One row looked like this:
-
-| Opportunity | Stage | Amount | Close date |
-| --- | --- | ---: | --- |
-| Acme - 1250 Widgets (Sample) | Qualification | 45,000 | 13 December |
+[Watch the Copilotforce demo](setup-salesforce-in-copilot/copilotforce.mp4) (37 seconds, no sound). Watch how I go from a €45K Acme deal to a call brief. At 0:17, Cowork asks me to approve the Salesforce task. The deals are sample data.
 
 Already connected? [Browse the Salesforce skills by task.](#which-salesforce-skill-should-i-use)
 
-## Check your Salesforce org first
+## Prerequisites: Does your Salesforce org qualify?
 
-Salesforce Go showed “Purchase required” in my Developer Edition org. I switched to a 30-day Sales Cloud Enterprise trial. If you can already turn on **Salesforce in Microsoft Copilot (Beta)**, stay in that org.
+[Salesforce’s beta setup guide](https://help.salesforce.com/s/articleView?id=005467926&language=en_US&type=1) lists **Sales Cloud Enterprise, Performance and Unlimited** editions.
 
-You’ll need Salesforce admin rights and access to that admin’s inbox. On the Microsoft side, you’ll need a Global Admin or AI Admin account and a Microsoft 365 Copilot licence for each person who’ll use Salesforce.
+Open [Salesforce Go](#where-to-find-salesforce-go) and search for **Salesforce in Microsoft Copilot (Beta)**. Check whether you can turn it on. I could see the feature in my Developer Edition org, but it said **Purchase required**. I switched to a 30-day Sales Cloud Enterprise trial.
+
+Here’s what else you’ll need for the [Microsoft 365 connector](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/salesforce-admin-published-federated-connector#prerequisites):
+
+- **Salesforce admin:** Access to Setup and the admin’s inbox for the verification code in step 3.
+- **Microsoft 365 admin:** A commercial Microsoft 365 tenant and admin access to **Copilot > Connectors** in the Microsoft 365 admin center.
+- **Each user:** A Salesforce licence and a Microsoft 365 Copilot licence. In step 2, assign the **Salesforce in Microsoft Copilot User** permission set to everyone testing the connector, including yourself.
 
 ## Where to find Salesforce Go
 
@@ -111,7 +109,11 @@ Search for **Salesforce**. Look for “Securely retrieve live data from Salesfor
 
 ![On the managed Salesforce plugin, Add changes to Adding and then Try in chat.](setup-salesforce-in-copilot/10-install-plugin.gif)
 
-Open the plugin on the **Cowork** tab. Switch on **Enable Salesforce**, then click **Connect** under **Connections**. Sign in with your own Salesforce account. Wait for **Salesforce: Connected**, then open a new chat and try the prompt at the top.
+Open the plugin on the **Cowork** tab. Switch on **Enable Salesforce**, then click **Connect** under **Connections**. Sign in with your own Salesforce account. Once I saw **Salesforce: Connected**, I opened a new chat and asked:
+
+> Using Salesforce, list my open opportunities with stage, amount and close date.
+
+Copilot returned **16 open deals** from my trial org. Acme’s 1,250-widget deal was in Qualification for €45,000, due to close on 13 December.
 
 **The sign-in that mattered:** If the “Sign in to Salesforce” button in the admin center is greyed out or times out, you can skip it. Copilot used the connection I made inside the plugin.
 
@@ -201,17 +203,21 @@ I counted 39 entries in the picker. I’ve grouped the 38 sales tasks below and 
 
 ## Once the rows come back, ask about the deals
 
-I’d start with the table because I can check it against Salesforce. Then I’d type `/` in Copilot Chat, pick the pipeline skill and ask:
+Here’s the question I asked Copilot Chat in the [recording](setup-salesforce-in-copilot/copilotforce.mp4):
 
-> /pipeline-review Which of my Salesforce deals close this month, which are overdue or at risk, and what’s the one deal I should push today?
+> Which of my Salesforce deals close this month, which are overdue or at risk, and what's the one deal I should push today?
 
-For a call, I’d give Cowork a more specific job:
+Copilot chose `deal-signals` on its own. Nine of the 16 deals were due to close in December, worth **€351K** in total. The €45K Acme deal was due that day.
+
+For a pipeline review, type `/` in Copilot Chat and choose `/pipeline-review`.
+
+For the Acme call, I asked Cowork for a Word brief, three PowerPoint slides, an Excel tracker and a draft email. Here’s a shorter version to try:
 
 > Prep me for my Acme call tomorrow. Pull the open Acme opportunities from Salesforce and recent conversations from Outlook and Teams. Give me a one-page brief and draft a follow-up email. Show me the task you’d add to the biggest deal before you log it.
 
 ## Tested
 
-Works, with caveats. I tested this on 13 December 2026 with a Sales Cloud Enterprise trial and Microsoft 365 Copilot Chat. The 16 deals were trial records. The Cowork prompt is a suggestion.
+Works, with caveats. I tested this on 13 December 2026 with a Sales Cloud Enterprise trial and Microsoft 365 Copilot Chat. The recording shows Chat and Cowork using demo data. I shortened the Cowork prompt above.
 
 ---
 

@@ -80,11 +80,6 @@
       .compare { padding: 14px; }
       .states button { padding: 10px 12px; }
       .compare img { width: 46px; height: 46px; }
-      .deal table, .deal tbody, .deal tr { display: block; }
-      .deal thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
-      .deal td { display: grid; grid-template-columns: 38% 1fr; gap: 8px; text-align: left; }
-      .deal td:first-child { border: 0; }
-      .deal td::before { content: attr(data-label); color: var(--primary); font-weight: 600; }
     }
   </style>
 </head>
@@ -132,23 +127,13 @@
 
   <div class="wrap layout">
     <article class="content">
-      <p><strong>TL;DR:</strong> I turned on <strong>Salesforce in Microsoft Copilot (Beta)</strong> in <a href="#salesforce">Salesforce Go</a>. Salesforce hosts the MCP server, so I didn’t need to build one. I used the server URL and OAuth details from the same org in Microsoft 365. <strong>Ready</strong> meant the admin setup was done. I still had to <a href="#user">connect my own account</a> in Copilot.</p>
-      <p>Here’s what I asked in a new Copilot Chat:</p>
-      <blockquote>
-        <p class="prompt-text">Using Salesforce, list my open opportunities with stage, amount and close date.</p>
-      </blockquote>
-      <p>Copilot returned 16 open deals from my trial org. One row looked like this:</p>
-      <div class="table-wrap deal">
-        <table>
-          <thead><tr><th>Opportunity</th><th>Stage</th><th>Amount</th><th>Close date</th></tr></thead>
-          <tbody><tr>
-            <td data-label="Opportunity">Acme - 1250 Widgets (Sample)</td>
-            <td data-label="Stage">Qualification</td>
-            <td data-label="Amount">45,000</td>
-            <td data-label="Close date">13 December</td>
-          </tr></tbody>
-        </table>
-      </div>
+      <p><strong>TL;DR:</strong> <a href="#edition">Check that your Salesforce org qualifies</a> before you set up the connector. I turned on <strong>Salesforce in Microsoft Copilot (Beta)</strong> in <a href="#salesforce">Salesforce Go</a>. Salesforce hosts the MCP server, so I didn’t need to build one. I used the server URL and OAuth details from the same org in Microsoft 365. <strong>Ready</strong> meant the admin setup was done. I still had to <a href="#user">connect my own account</a> in Copilot.</p>
+      <figure id="demo">
+        <video width="1296" height="1080" controls playsinline preload="none" poster="copilotforce.webp" src="copilotforce.mp4" aria-label="Copilot Chat flags a €45K Acme deal due today. Cowork checks Salesforce, Outlook and Teams, asks me to approve a Salesforce task and shows the slides, Word brief and Excel tracker.">
+          <a href="copilotforce.mp4">Watch the Copilotforce demo</a>
+        </video>
+        <figcaption>37 seconds, no sound. Watch how I go from a €45K Acme deal to a call brief. At 0:17, Cowork asks me to approve the Salesforce task. The deals are sample data. <a href="copilotforce.mp4">Open video</a></figcaption>
+      </figure>
 
       <section class="compare" aria-label="Compare the two Salesforce connection statuses">
         <div class="states">
@@ -167,9 +152,15 @@
         </div>
       </section>
       <p>Already connected? <a href="#skills">Browse the Salesforce skills by task.</a></p>
-      <h2 id="edition"><a href="#edition">Check your Salesforce org first</a></h2>
-      <p>Salesforce Go showed “Purchase required” in my Developer Edition org. I switched to a 30-day Sales Cloud Enterprise trial. If you can already turn on <strong>Salesforce in Microsoft Copilot (Beta)</strong>, stay in that org.</p>
-      <p>You’ll need Salesforce admin rights and access to that admin’s inbox. On the Microsoft side, you’ll need a Global Admin or AI Admin account and a Microsoft 365 Copilot licence for each person who’ll use Salesforce.</p>
+      <h2 id="edition"><a href="#edition">Prerequisites: Does your Salesforce org qualify?</a></h2>
+      <p><a href="https://help.salesforce.com/s/articleView?id=005467926&amp;language=en_US&amp;type=1">Salesforce’s beta setup guide</a> lists <strong>Sales Cloud Enterprise, Performance and Unlimited</strong> editions.</p>
+      <p>Open <a href="#salesforce">Salesforce Go</a> and search for <strong>Salesforce in Microsoft Copilot (Beta)</strong>. Check whether you can turn it on. I could see the feature in my Developer Edition org, but it said <strong>Purchase required</strong>. I switched to a 30-day Sales Cloud Enterprise trial.</p>
+      <p>Here’s what else you’ll need for the <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/salesforce-admin-published-federated-connector#prerequisites">Microsoft 365 connector</a>:</p>
+      <ul>
+        <li><strong>Salesforce admin:</strong> Access to Setup and the admin’s inbox for the verification code in step 3.</li>
+        <li><strong>Microsoft 365 admin:</strong> A commercial Microsoft 365 tenant and admin access to <strong>Copilot &gt; Connectors</strong> in the Microsoft 365 admin center.</li>
+        <li><strong>Each user:</strong> A Salesforce licence and a Microsoft 365 Copilot licence. In step 2, assign the <strong>Salesforce in Microsoft Copilot User</strong> permission set to everyone testing the connector, including yourself.</li>
+      </ul>
       <h2 id="salesforce"><a href="#salesforce">Where to find Salesforce Go</a></h2>
       <p><strong>1. Open the gear menu</strong> in the top right of Salesforce. Pick <strong>Salesforce Go</strong>. It’s the entry just below <strong>Setup</strong> in my menu.</p>
       <figure>
@@ -271,7 +262,11 @@
         <video width="352" height="130" aria-label="On the managed Salesforce plugin, Add changes to Adding and then Try in chat." controls loop muted playsinline poster="10-install-plugin.png" preload="none" src="10-install-plugin.mp4"></video>
         <figcaption>“Try in chat” means the plugin is installed. I still had to sign in. <a href="10-install-plugin.gif">View GIF</a></figcaption>
       </figure>
-      <p>Open the plugin on the <strong>Cowork</strong> tab. Switch on <strong>Enable Salesforce</strong>, then click <strong>Connect</strong> under <strong>Connections</strong>. Sign in with your own Salesforce account. Wait for <strong>Salesforce: Connected</strong>, then open a new chat and try the prompt at the top.</p>
+      <p>Open the plugin on the <strong>Cowork</strong> tab. Switch on <strong>Enable Salesforce</strong>, then click <strong>Connect</strong> under <strong>Connections</strong>. Sign in with your own Salesforce account. Once I saw <strong>Salesforce: Connected</strong>, I opened a new chat and asked:</p>
+      <blockquote>
+        <p class="prompt-text">Using Salesforce, list my open opportunities with stage, amount and close date.</p>
+      </blockquote>
+      <p>Copilot returned <strong>16 open deals</strong> from my trial org. Acme’s 1,250-widget deal was in Qualification for €45,000, due to close on 13 December.</p>
       <aside class="callout ok"><img alt="" class="reaction" data-strip="../../img/blob-happy-strip.webp" loading="lazy" src="../../img/blob-happy.webp"/><p><strong>The sign-in that mattered:</strong> If the “Sign in to Salesforce” button in the admin center is greyed out or times out, you can skip it. Copilot used the connection I made inside the plugin.</p></aside>
       <h2 id="errors"><a href="#errors">What I’d check if it still won’t connect</a></h2>
       <details><summary>“Authorization failed”</summary><p>On the connector form: clear the MCP URL field. Paste the current org’s URL again, check the key and secret belong to that org’s app, then click <strong>Authorize</strong>.</p></details>
@@ -346,16 +341,18 @@
         <p><code>/using-display-widget</code> Show the Salesforce data you’ve gathered in a widget in the chat.</p>
       </details>
       <h2 id="prompts"><a href="#prompts">Once the rows come back, ask about the deals</a></h2>
-      <p>I’d start with the table because I can check it against Salesforce. Then I’d type <code>/</code> in Copilot Chat, pick the pipeline skill and ask:</p>
+      <p>Here’s the question I asked Copilot Chat in the <a href="#demo">recording</a>:</p>
       <blockquote>
-        <p class="prompt-text">/pipeline-review Which of my Salesforce deals close this month, which are overdue or at risk, and what’s the one deal I should push today?</p>
+        <p class="prompt-text">Which of my Salesforce deals close this month, which are overdue or at risk, and what's the one deal I should push today?</p>
       </blockquote>
-      <p>For a call, I’d give Cowork a more specific job:</p>
+      <p>Copilot chose <code>deal-signals</code> on its own. Nine of the 16 deals were due to close in December, worth <strong>€351K</strong> in total. The €45K Acme deal was due that day.</p>
+      <p>For a pipeline review, type <code>/</code> in Copilot Chat and choose <code>/pipeline-review</code>.</p>
+      <p>For the Acme call, I asked Cowork for a Word brief, three PowerPoint slides, an Excel tracker and a draft email. Here’s a shorter version to try:</p>
       <blockquote>
         <p class="prompt-text">Prep me for my Acme call tomorrow. Pull the open Acme opportunities from Salesforce and recent conversations from Outlook and Teams. Give me a one-page brief and draft a follow-up email. Show me the task you’d add to the biggest deal before you log it.</p>
       </blockquote>
       <h2 id="tested"><a href="#tested">Tested</a></h2>
-      <p>Works, with caveats. I tested this on 13 December 2026 with a Sales Cloud Enterprise trial and Microsoft 365 Copilot Chat. The 16 deals were trial records. The Cowork prompt is a suggestion.</p>
+      <p>Works, with caveats. I tested this on 13 December 2026 with a Sales Cloud Enterprise trial and Microsoft 365 Copilot Chat. The recording shows Chat and Cowork using demo data. I shortened the Cowork prompt above.</p>
 
       <section class="author" aria-label="About the author">
         <img class="avatar" src="../../img/blob-head.png" alt="">
@@ -370,7 +367,7 @@
     <nav class="toc" aria-label="On this page">
       <h2>On this page</h2>
       <ol>
-        <li><a href="#edition">Check your Salesforce org first</a></li>
+        <li><a href="#edition">Prerequisites: Does your Salesforce org qualify?</a></li>
         <li><a href="#salesforce">Where to find Salesforce Go</a></li>
         <li><a href="#admin">The admin connects the org</a></li>
         <li><a href="#user">Each user connects their own account</a></li>
@@ -393,7 +390,7 @@
 
   <script>
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const clips = document.querySelectorAll("figure video");
+    const clips = document.querySelectorAll("figure video[loop]");
     const playback = new IntersectionObserver(entries => {
       for (const { target, intersectionRatio, isIntersecting } of entries) {
         if (!isIntersecting) target.pause();

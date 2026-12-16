@@ -1,6 +1,6 @@
 import {
   AnimationMixer, DirectionalLight, HemisphereLight, LoopOnce, LoopRepeat,
-  PerspectiveCamera, Scene, WebGLRenderer,
+  PerspectiveCamera, Scene, Vector2, WebGLRenderer,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import modelBytes from "./blob-fiza.glb";
@@ -38,7 +38,15 @@ async function mountViewer(figure) {
   for (const name of actions.keys()) pose.add(new Option(name, name));
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  let active, returnPose, drag;
+  const head = model.getObjectByName("Head");
+  const eyes = ["BeanL", "LightL", "BeanR", "LightR"].map(name => {
+    const part = model.getObjectByName(name);
+    return { part, rest: part.position.clone() };
+  });
+  const peekRotation = head.rotation.clone();
+  const gaze = new Vector2();
+  const target = new Vector2();
+  let active, beforeWave, drag;
   let inView = false;
   let playing = !reducedMotion.matches;
   let frame = 0;
@@ -48,52 +56,85 @@ async function mountViewer(figure) {
     renderer.render(scene, camera);
   }
 
-  function select(name, once = false, startTime = 0) {
+  function look() {
+    head.rotation.copy(peekRotation);
+    head.rotation.y += gaze.x * 0.105;
+    head.rotation.x += gaze.y * 0.055;
+    for (const { part, rest } of eyes) {
+      part.position.x = rest.x + gaze.x * 0.018;
+      part.position.y = rest.y - gaze.y * 0.009;
+    }
+  }
+
+  function select(name, once = false) {
     const next = actions.get(name);
-    if (active && active !== next) active.fadeOut(0.18);
+    const peek = name === defaultPose;
+    if (active?.paused) {
+      target.set(0, 0);
+      gaze.set(0, 0);
+      look();
+    }
+    if (peek) mixer.stopAllAction();
+    else if (active && active !== next) active.fadeOut(0.18);
     next.reset().setLoop(once ? LoopOnce : LoopRepeat, once ? 1 : Infinity);
-    if (active && active !== next) next.fadeIn(0.18);
-    next.time = startTime;
+    if (!peek && active && active !== next) next.fadeIn(0.18);
     next.play();
+    if (peek) {
+      // Hold the open-eyed midpoint instead of looping the full duck and swivel.
+      next.time = next.getClip().duration / 2;
+      next.paused = true;
+      mixer.update(0);
+      peekRotation.copy(head.rotation);
+    }
     active = next;
     pose.value = name;
     stage.dataset.pose = name;
   }
 
   function animate(now) {
-    const elapsed = previousTime ? Math.min((now - previousTime) / 1000, 0.05) : 0;
+    const elapsed = previousTime ? Math.min((now - previousTime) / 1000, 0.05) : 1 / 60;
     previousTime = now;
-    mixer.update(elapsed);
+    frame = 0;
+    if (pose.value === defaultPose) {
+      gaze.lerp(target, 1 - Math.exp(-elapsed * 12));
+      if (gaze.distanceToSquared(target) < 0.00001) gaze.copy(target);
+      look();
+    } else {
+      mixer.update(elapsed);
+      if (!active.isRunning() && beforeWave) {
+        select(beforeWave.name);
+        playing = beforeWave.playing;
+        beforeWave = undefined;
+      }
+    }
     draw();
-    frame = requestAnimationFrame(animate);
+    syncPlayback();
   }
 
   function syncPlayback() {
-    if (playing && inView && !document.hidden) {
+    const peeking = pose.value === defaultPose;
+    if (playing && inView && !document.hidden && (!peeking || !gaze.equals(target))) {
       if (!frame) frame = requestAnimationFrame(animate);
     } else {
       cancelAnimationFrame(frame);
       frame = previousTime = 0;
     }
-    toggle.textContent = playing ? "Pause" : "Play";
+    const label = peeking ? (playing ? "Pause tracking" : "Follow mouse") : (playing ? "Pause" : "Play");
+    if (toggle.textContent !== label) toggle.textContent = label;
   }
 
   function playWave() {
-    returnPose ??= pose.value;
+    beforeWave ??= { name: pose.value, playing };
     select("Wave", true);
     playing = true;
     syncPlayback();
   }
 
-  mixer.addEventListener("finished", ({ action }) => {
-    if (action !== active || returnPose === undefined) return;
-    select(returnPose);
-    returnPose = undefined;
-  });
   pose.addEventListener("change", () => {
-    returnPose = undefined;
+    beforeWave = undefined;
     select(pose.value);
-    playing = true;
+    playing = pose.value !== defaultPose || !reducedMotion.matches;
+    draw();
     syncPlayback();
   });
   toggle.addEventListener("click", () => {
@@ -101,9 +142,28 @@ async function mountViewer(figure) {
     syncPlayback();
   });
   reducedMotion.addEventListener("change", ({ matches }) => {
-    if (matches) playing = false;
+    if (matches) {
+      playing = false;
+      if (beforeWave) beforeWave.playing = false;
+    }
     syncPlayback();
   });
+
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse" || !inView || !playing || drag || pose.value !== defaultPose) return;
+    const rect = stage.getBoundingClientRect();
+    target.set(
+      (event.clientX - rect.left - rect.width / 2) / rect.width,
+      (event.clientY - rect.top - rect.height * 0.82) / rect.height,
+    ).clampScalar(-1, 1);
+    syncPlayback();
+  });
+  function centerGaze() {
+    target.set(0, 0);
+    syncPlayback();
+  }
+  document.documentElement.addEventListener("pointerleave", centerGaze);
+  window.addEventListener("blur", centerGaze);
 
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "button");
@@ -146,8 +206,7 @@ async function mountViewer(figure) {
     draw();
   }
 
-  select(defaultPose, false, actions.get(defaultPose).getClip().duration / 2);
-  mixer.update(0);
+  select(defaultPose);
   fit();
   stage.prepend(canvas);
   figure.dataset.ready = "true";
