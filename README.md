@@ -13,3 +13,5 @@ The [Copilotforce setup guide](posts/setup-salesforce-in-copilot/index.html) is 
 Posts share `posts/article.css` and `posts/article.js`. They use transparent WebP strips from the homepage model without loading WebGL. Each `img/blob-*-strip.webp` contains 16 square frames in one row. The `react` animation steps between them and holds the last pose. Callouts and the goodbye wave play once as they enter view. Reduced motion keeps the poses still.
 
 After editing `blob/viewer.js` or replacing `blob/blob-fiza.glb`, run `npm ci` and `npm run build`, then commit the updated `blob/viewer.bundle.js`. The bundle includes the model so the viewer works from both GitHub Pages and a local `file:` URL.
+
+[Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics) counts visits and page views without cookies. GitHub Pages serves the HTML directly, so keep manual installation enabled. For each new HTML page, copy the `data-cf-beacon` script from the homepage once, just before `</body>`.
