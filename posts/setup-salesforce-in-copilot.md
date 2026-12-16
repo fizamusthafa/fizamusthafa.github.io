@@ -8,7 +8,7 @@ tags: [Salesforce, Microsoft 365 Copilot, Cowork, MCP]
 tested: Works, with caveats
 tested_on: 2026-12-13
 license: CC BY 4.0
-cite_as: "Musthafa, F. (2026). Copilotforce: How I connected Salesforce to Microsoft 365 Copilot. Fiza in the Loop. https://fizamusthafa.com/posts/setup-salesforce-in-copilot/"
+cite_as: "Fiza Musthafa (2026). Copilotforce: How I connected Salesforce to Microsoft 365 Copilot. Fiza in the Loop. https://fizamusthafa.com/posts/setup-salesforce-in-copilot/"
 ---
 
 # Copilotforce: How I connected Salesforce to Microsoft 365 Copilot
